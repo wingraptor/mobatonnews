@@ -69,7 +69,7 @@ router.get("/results", async (req, res) => {
       { $sort: { _id: 1 } },
     ]);
     // Render results template
-    res.staus(200).render("searchResults", {
+    res.status(200).render("searchResults", {
       siteID: siteID,
       articles: searchResults,
       articleCount: articleCounter(searchResults),

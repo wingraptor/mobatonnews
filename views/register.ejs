@@ -1,7 +1,7 @@
-<% include partials/head %>
+<%- include('partials/head') %>
 <script src="/scripts/main.js" defer></script>
 <script src="/scripts/favorites.js" defer></script>
-<% include partials/header %>
+<%- include('partials/header') %>
 
   <div class="register-form-div">
     <h1><%= page[0].toUpperCase() + page.slice(1); %></h1>
@@ -13,4 +13,4 @@
     </form>
   </div>
 
-<% include partials/footer %>
+<%- include('partials/footer') %>

@@ -29,27 +29,27 @@ module.exports = function siteInfo(siteID) {
       break;
     case 4:
       siteInfo.name = "Barbados Intl Business Assoc";
-      siteInfo.URL = "http://biba.bb/";
+      siteInfo.URL = "https://biba.bb/";
       siteInfo.icon = "briefcase";
       break;
     case 5:
       siteInfo.name = "Barbados ICT";
-      siteInfo.URL = "http://barbadosict.org/";
+      siteInfo.URL = "#";
       siteInfo.icon = "laptop";
       break;
     case 6:
       siteInfo.name = "Business Barbados";
-      siteInfo.URL = "http://businessbarbados.com/";
+      siteInfo.URL = "https://businessbarbados.com/";
       siteInfo.icon = "briefcase";
       break;
     case 7:
       siteInfo.name = "Government Info Service";
-      siteInfo.URL = "http://gisbarbados.gov.bb/gis-news/";
+      siteInfo.URL = "https://gisbarbados.gov.bb/top-stories/";
       siteInfo.icon = "bell";
       break;
     case 8:
       siteInfo.name = "CBC News";
-      siteInfo.URL = "https://www.cbc.bb/index.php/news/barbados-news";
+      siteInfo.URL = "https://www.cbc.bb/category/local-news/";
       siteInfo.icon = "newspaper";
       break;
     case 9:

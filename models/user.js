@@ -29,10 +29,9 @@ const userSchema = new mongoose.Schema({
 });
 
 // Sets the initial value of the favorite articles array to the article that describes how to add/save articles to favorites
-userSchema.pre("save", function (next) {
+userSchema.pre("save", function () {
   if (this.favoriteArticles.length == 0)
     this.favoriteArticles.push("5e9f42aa82b17e58ca72ca08"); //Default article ID for live DB: 5e9f3edac028d0585a209ce2
-  next();
 });
 
 module.exports = mongoose.model("User", userSchema);

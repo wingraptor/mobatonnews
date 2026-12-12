@@ -1,0 +1,50 @@
+<%
+  const site = siteInfo(article.siteID);
+  const articleID = `${article._id}`;
+  const summary = article.summary || "";
+%>
+<article class="article-card" data-articleID="<%= articleID %>">
+  <a class="article-thumbnail-div" href="<%= article.link %>" target="_blank" rel="noopener" onclick="submitArticleId(this)" tabindex="-1" aria-hidden="true">
+    <%# Barbados Reporter's images are generic, so they are not shown %>
+    <% if (article.imgURL && site.name !== "Barbados Reporter") { %>
+      <img src="<%= article.imgURL %>" alt="" class="article-thumbnail" loading="lazy">
+    <% } else { %>
+      <span class="article-placeholder"><%= site.name %></span>
+    <% } %>
+  </a>
+  <div class="article-body">
+    <div class="article-meta">
+      <a href="<%= site.URL %>" target="_blank" rel="noopener" class="website-name">
+        <img class="website-favicon" src="https://s2.googleusercontent.com/s2/favicons?domain=<%= site.URL %>" alt="">
+        <%= site.name %>
+      </a>
+      <span class="article-date">
+        <% if (article.date) { %><%= dateStandardiser.localFormat(article.date, article.siteID) %><% } %>
+      </span>
+    </div>
+    <h3 class="article-headline">
+      <a href="<%= article.link %>" target="_blank" rel="noopener" onclick="submitArticleId(this)"><%= article.headline %></a>
+    </h3>
+    <% if (summary) { %>
+      <p class="article-summary"><%= summary.substring(0, 180) %><%= summary.length > 180 ? "…" : "" %></p>
+    <% } %>
+    <div class="article-card-footer">
+      <div class="article-card-info-div flex-style-1" data-articleID="<%= articleID %>">
+        <a class="read-more" href="<%= article.link %>" target="_blank" rel="noopener" onclick="submitArticleId(this)">Read article →</a>
+        <span class="card-actions">
+          <i class="<%= isFavorite ? "fas" : "far" %> fa-star favorite-button" title="Save to favorites"></i>
+          <i class="fas fa-share-alt share-button share-div-button" title="Share" data-articleID="<%= articleID %>"></i>
+        </span>
+      </div>
+      <div class="article-share-div hidden flex-style-1" data-articleID="<%= articleID %>">
+        <a href="https://wa.me/?text=<%= encodeURIComponent(article.link) %>" target="_blank" rel="noopener" aria-label="Share on WhatsApp">
+          <i class="fab fa-whatsapp" style="color: #25d366"></i>
+        </a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(article.link) %>" target="_blank" rel="noopener" aria-label="Share on Facebook">
+          <i class="fab fa-facebook" style="color: #1877f2"></i>
+        </a>
+        <i class="fas fa-times hide-share-button share-div-button" title="Close" data-articleID="<%= articleID %>"></i>
+      </div>
+    </div>
+  </div>
+</article>

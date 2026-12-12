@@ -1,13 +1,8 @@
 const mongoose = require("mongoose"),
   nodemailer = require("nodemailer"),
-  weatherAPI = require("weather-js"),
-  request = require("request"),
-  cheerio = require("cheerio"),
   CronJob = require("cron").CronJob,
-  Twitter = require("twitter"),
   moment = require("moment"),
-  chalk = require("chalk"),
-  rp = require("request-promise");
+  chalk = require("chalk");
 
 // Import Mongoose Models
 const Article = require("./models/scrapedData.js");
@@ -23,15 +18,12 @@ const databaseUrl =
 const emailPassword = process.env.EMAIL_PASSWORD;
 
 //mongoose config
-mongoose.connect(databaseUrl, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-  useCreateIndex: true,
-});
+mongoose.connect(databaseUrl);
 
 // Import Helper Functions
 const dateStandardiser = require("./helpers/dateStandardiser");
 const scrapeInfo = require("./helpers/scrapeInfo");
+const fetchArticles = require("./helpers/fetchArticles");
 
 //  Twitter Config
 // let client = new Twitter({
@@ -50,127 +42,104 @@ const location = "America/Barbados",
 
 // let newlyAddedArticles = [];
 
-// Scrape at minute 0 and minute 30 every hour
-new CronJob(
-  `0 ${scrapeMins} ${scrapeHours} * * *`,
-  (_) => {
-    console.log("Cron job started");
-    scrapeFunction(scrapeInfo);
-  },
-  null,
-  "start",
-  location
-);
+function scheduleJobs() {
+  // Scrape at minute 0 and minute 30 every hour
+  new CronJob(
+    `0 ${scrapeMins} ${scrapeHours} * * *`,
+    (_) => {
+      console.log("Cron job started");
+      scrapeFunction(scrapeInfo).catch(console.log);
+    },
+    null,
+    true,
+    location
+  );
 
-// Send email every 30mins from 7am t0 9pm
-new CronJob(
-  `0 0,30 7-21 * * *`,
-  (_) => {
-    console.log("Email Function Started");
-    getArticles("30min");
-  },
-  null,
-  "start",
-  location
-);
+  // Send email every 30mins from 7am t0 9pm
+  new CronJob(
+    `0 0,30 7-21 * * *`,
+    (_) => {
+      console.log("Email Function Started");
+      getArticles("30min");
+    },
+    null,
+    true,
+    location
+  );
 
-new CronJob(
-  `0 0 0-23 * * *`,
-  (_) => {
-    console.log("Email Function Started");
-    getArticles("1hr");
-  },
-  null,
-  "start",
-  location
-);
+  new CronJob(
+    `0 0 0-23 * * *`,
+    (_) => {
+      console.log("Email Function Started");
+      getArticles("1hr");
+    },
+    null,
+    true,
+    location
+  );
 
-new CronJob(
-  `0 0 7 * * *`,
-  (_) => {
-    console.log("Email Function Started");
-    getArticles("daily");
-  },
-  null,
-  "start",
-  location
-);
+  new CronJob(
+    `0 0 7 * * *`,
+    (_) => {
+      console.log("Email Function Started");
+      getArticles("daily");
+    },
+    null,
+    true,
+    location
+  );
+}
 
 /****************************************
 Article Scrape, Parse and Save Functions
 ******************************************/
-// Scrape Website
-async function scrapeFunction(scrapeInfo) {
-  let promises = [];
-  let siteID = [];
-  // Iterate through scrapeInfo array to access info. needed for scraping
-  for (let i = 0; i <= scrapeInfo.length - 1; i++) {
-    // Allows for parsing of html document returned by request promise using cheerio
-    scrapeInfo[i].requestOptions.transform = function (body) {
-      return cheerio.load(body);
-    };
-    // Check that site is to be scraped
-    if (scrapeInfo[i].toBeScraped) {
-      try {
-        const $ = await rp(scrapeInfo[i].requestOptions);
-        promises.push($);
-        siteID.push(i);
-      } catch (error) {
-        //TODO: Add ability to email error to myself
-        console.log(
-          chalk.bold.yellow(
-            `Error code: ${error.statusCode} from ${error.options.uri}`
-          )
-        );
-      }
-    }
-  }
-  parseFunction(promises, siteID);
-}
-
-// Parse website for news article Data
-async function parseFunction(promises, siteID) {
-  let parsedData = [];
-  for (let i = 0; i <= promises.length - 1; i++) {
-    try {
-      parsedData.push(scrapeInfo[siteID[i]].parse(promises[i]));
-    } catch {
-      console.log(chalk.bold.red(error));
-    }
-  }
-  saveToDb(parsedData);
+// Collect articles from every source and save the new ones
+async function scrapeFunction(sites) {
+  await saveToDb(await fetchArticles(sites));
 }
 
 // Save Parsed Data to DB
-async function saveToDb(parsedData) {
-  for (let i = 0; i <= parsedData.length - 1; i++) {
-    for (let j = 0; j <= parsedData[i].length - 1; j++) {
-      try {
-        let currentDate = new Date();
-        let date = parsedData[i][j].date
-          ? parsedData[i][j].date
-          : currentDate.toISOString();
-        let utcDate = dateStandardiser.utcDate(date, parsedData[i][j].siteID);
+async function saveToDb(articles) {
+  let savedCount = 0;
+  for (const article of articles) {
+    try {
+      const { link, headline, summary, imgURL, date, siteID, category } =
+        article;
+      const publishedAt = article.published;
+      const utcDate = dateStandardiser.utcDate(date, siteID);
 
-        const articleData = new Archive({
-          link: parsedData[i][j].link,
-          headline: parsedData[i][j].headline,
-          summary: parsedData[i][j].summary,
-          imgURL: parsedData[i][j].imgURL,
-          date: date,
-          siteID: parsedData[i][j].siteID,
-          utcDate: utcDate,
-        });
+      // Skip articles already saved, even if their headline has since changed
+      if (await Archive.exists({ link })) {
+        // It may first have been collected from a general feed
+        if (category) await Archive.updateOne({ link }, { category });
+        await Archive.updateOne(
+          { link, publishedAt: { $exists: false } },
+          { publishedAt }
+        );
+        continue;
+      }
 
-        const savedArticleData = await articleData.save();
-        // newlyAddedArticles.push(savedArticleData);
-      } catch (error) {
-        if (error && error.code !== 11000) {
-          console.log(chalk.bold.magenta(error));
-        }
+      await new Archive({
+        link,
+        headline,
+        summary,
+        imgURL,
+        date,
+        siteID,
+        category,
+        utcDate,
+        publishedAt,
+      }).save();
+      savedCount++;
+      // newlyAddedArticles.push(savedArticleData);
+    } catch (error) {
+      // 11000: another article already has this headline
+      if (error && error.code !== 11000) {
+        console.log(chalk.bold.magenta(error));
       }
     }
   }
+  console.log(`${savedCount} new articles saved`);
   // emailNewArticles(newlyAddedArticles);
 }
 
@@ -225,6 +194,13 @@ async function getArticles(frequency) {
   }
 }
 
+function escapeHTML(text) {
+  return String(text).replace(
+    /[&<>"']/g,
+    (c) => `&#${c.charCodeAt(0)};`
+  );
+}
+
 function generateEmail(articles, emailAddresses) {
   let newArticleCount = articles.length;
 
@@ -240,12 +216,14 @@ function generateEmail(articles, emailAddresses) {
 
     // Generate email body
     for (let i = 0; i <= articles.length - 1; i++) {
-      let headline = articles[i].headline || "";
-      let summary = articles[i].summary || "No article summary available";
+      let headline = escapeHTML(articles[i].headline || "");
+      let summary = escapeHTML(
+        articles[i].summary || "No article summary available"
+      );
       let imgSrc =
         articles[i].imgURL ||
         "https://cdn.pixabay.com/photo/2019/04/29/16/11/new-4166472_960_720.png";
-      let link = articles[i].link || "#";
+      let link = escapeHTML(articles[i].link || "#");
 
       emailBody += `<li><h3><a href="${link}">${headline}</a></h3><p>${summary}</p></li>`;
     }
@@ -285,8 +263,16 @@ function generateEmail(articles, emailAddresses) {
   }
 }
 
-// Show that I am ready to scrape
-console.log(chalk.bold.green("Ready to Scrape"));
+// "node scrape.js --once" collects one time and exits without sending any email
+if (process.argv.includes("--once")) {
+  scrapeFunction(scrapeInfo)
+    .catch(console.log)
+    .finally(() => mongoose.disconnect());
+} else {
+  scheduleJobs();
+  // Show that I am ready to scrape
+  console.log(chalk.bold.green("Ready to Scrape"));
+}
 
 // // Get Weather Data and FX Data and reset article count
 // new CronJob(`0 26 ${scrapeHours} * * *`, function () {

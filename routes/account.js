@@ -15,7 +15,7 @@ router.get("/preferences", auth, jsonParser, async (req, res) => {
     const user = await User.findOne({email});
     res.render("account/preferences", {isSubscribed: user.subscribed, frequency: user.frequency});
   } catch (error) {
-    res.redirect("back");
+    res.redirect(req.get("Referrer") || "/");
   }
 });
 
@@ -49,7 +49,7 @@ router.post("/preferences", auth, urlencodedParser, async (req, res) => {
     //   statusCode,
     //   dbResponse,
     // });
-    res.redirect("back");
+    res.redirect(req.get("Referrer") || "/");
   } catch (error) {
     message = "Error Adding Data to DB";
     statusCode = 500;
@@ -64,7 +64,7 @@ router.post("/preferences", auth, urlencodedParser, async (req, res) => {
     //   dbResponse: error,
     //   error: true,
     // });
-    res.redirect("back");
+    res.redirect(req.get("Referrer") || "/");
     console.log(error);
   }
 });

@@ -1,11 +1,11 @@
-<% include ../partials/head %>
+<%- include('../partials/head') %>
 <script src="/scripts/main.js" defer></script>
 <script src="/scripts/account-script.js" defer></script>
-<% include ../partials/header %>
+<%- include('../partials/header') %>
 
-<main id="account-information">
-  <h1>Account Preferences</h1>
-  <form action="/account/preferences" method="POST" id="account-preferences-form" class="account-information-parent">
+<main id="account-information" class="narrow">
+  <h1 class="page-title">Account Preferences</h1>
+  <form action="/account/preferences" method="POST" id="account-preferences-form" class="account-information-parent panel">
     <div id="subscribe-div" class="account-information-child">
       <h2>Subscribe To Email Alerts</h2>
       <p>
@@ -29,13 +29,12 @@
     <input type="submit" name="submit" id="submit" value="Save" />
   </form>
 
+  <div id="logout-button-div">
+    <a href="/logout">
+      <button id="logout-button">Log Out</button>
+    </a>
+  </div>
 </main>
 
-<div id="logout-button-div">
-  <a href="/logout">
-      <button id="logout-button">Log Out</button>
-  </a>
-</div>
 
-
-<% include ../partials/footer %>
+<%- include('../partials/footer') %>
