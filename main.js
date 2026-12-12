@@ -1,5 +1,5 @@
 const session = require("express-session");
-const MongoStore = require("connect-mongo")(session);
+const { MongoStore } = require("connect-mongo");
 const mongoose = require("mongoose");
 const express = require("express");
 // const  morgan = require("morgan");
@@ -61,8 +61,7 @@ const IN_PROD = NODE_ENV === "production";
 /*********************
 Mongoose Configuration
 ***********************/
-mongoose.connect(DATABASE_URL, { useNewUrlParser: true, useCreateIndex: true });
-mongoose.set("useUnifiedTopology", true);
+const connected = mongoose.connect(DATABASE_URL);
 
 /**********************
 Session Configuration
@@ -73,7 +72,10 @@ app.use(
     secret: SESS_SECRET,
     saveUninitialized: false,
     resave: false,
-    store: new MongoStore({ mongooseConnection: mongoose.connection }),
+    // Sessions are stored over the same database connection as everything else
+    store: MongoStore.create({
+      clientPromise: connected.then(() => mongoose.connection.getClient()),
+    }),
     cookie: {
       sameSite: false,
       secure: IN_PROD,

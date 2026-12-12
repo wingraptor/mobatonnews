@@ -18,11 +18,7 @@ const databaseUrl =
 const emailPassword = process.env.EMAIL_PASSWORD;
 
 //mongoose config
-mongoose.connect(databaseUrl, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-  useCreateIndex: true,
-});
+mongoose.connect(databaseUrl);
 
 // Import Helper Functions
 const dateStandardiser = require("./helpers/dateStandardiser");
@@ -55,7 +51,7 @@ function scheduleJobs() {
       scrapeFunction(scrapeInfo).catch(console.log);
     },
     null,
-    "start",
+    true,
     location
   );
 
@@ -67,7 +63,7 @@ function scheduleJobs() {
       getArticles("30min");
     },
     null,
-    "start",
+    true,
     location
   );
 
@@ -78,7 +74,7 @@ function scheduleJobs() {
       getArticles("1hr");
     },
     null,
-    "start",
+    true,
     location
   );
 
@@ -89,7 +85,7 @@ function scheduleJobs() {
       getArticles("daily");
     },
     null,
-    "start",
+    true,
     location
   );
 }

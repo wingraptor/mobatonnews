@@ -71,7 +71,7 @@ router.post("/", jsonParser, async (req, res) => {
           // Prevents duplicate articleIds
           { $addToSet: { favoriteArticles: favoriteArticleId } }
         );
-        const favoriteArticleAddedCount = updateUser.nModified;
+        const favoriteArticleAddedCount = updateUser.modifiedCount;
         const statusCode = favoriteArticleAddedCount === 0 ? 204 : 201;
         const message =
           statusCode === 204
@@ -132,7 +132,7 @@ router.delete("/", jsonParser, async (req, res) => {
           { _id: user._id },
           { $pullAll: { favoriteArticles: [favoriteArticleId] } }
         );
-        const favoriteArticleDeletedCount = deletedArticle.nModified;
+        const favoriteArticleDeletedCount = deletedArticle.modifiedCount;
         const statusCode = favoriteArticleDeletedCount === 0 ? 204 : 201;
         const message =
           statusCode === 204
