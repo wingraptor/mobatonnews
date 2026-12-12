@@ -101,6 +101,7 @@ async function fetchSite(site) {
       date: barbadosDay(article.published),
       siteID: site.siteID,
       category: site.category,
+      imgURL: site.hasImages === false ? undefined : article.imgURL,
     }));
 }
 
