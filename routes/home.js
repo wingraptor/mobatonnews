@@ -3,6 +3,7 @@ const router = express.Router();
 const Archive = require("../models/archive");
 const Data = require("../models/dataFeed");
 const User = require("../models/user");
+const newestFirst = require("../helpers/newestFirst");
 
 // Home Page Route
 router.get("/", async (req, res) => {
@@ -21,19 +22,11 @@ router.get("/", async (req, res) => {
     if (user) favoriteArticleIds = user.favoriteArticles;
 
     // Query DB for articles data
-    const articles = await Archive.aggregate([
-      //Sort articles in each document (Sorts in descending order )
-      { $sort: { created_at: -1 } },
-      { $limit: 50 },
-      //group articles according to created_at
-      { $group: { _id: "$created_at", data: { $push: "$$ROOT" } } },
-      //sort according created_at
-      { $sort: { "data.created_at": -1 } },
-    ]);
+    const latest = await Archive.aggregate(newestFirst(50));
 
     // Render homepage template
     res.status(200).render("home", {
-      articles: articles,
+      articles: [{ data: latest }],
       data: widgetData[0],
       favoriteArticleIds: favoriteArticleIds,
     });

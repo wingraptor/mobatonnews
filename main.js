@@ -19,6 +19,7 @@ Helper Function Imports
 ***********************/
 const siteInfo = require("./helpers/siteInfo");
 const dateStandardiser = require("./helpers/dateStandardiser");
+const { categories } = require("./helpers/categories");
 
 /*************
 Route Imports
@@ -83,7 +84,11 @@ app.use(
 /********************
 Passport Configuration
 *********************/
-const strategy = new Auth0Strategy(
+// Auth0 is optional for local development; logins are disabled without it
+const AUTH_ENABLED = Boolean(
+  AUTH0_DOMAIN && AUTH0_CLIENT_ID && AUTH0_CLIENT_SECRET
+);
+const strategy = AUTH_ENABLED && new Auth0Strategy(
   {
     domain: AUTH0_DOMAIN,
     clientID: AUTH0_CLIENT_ID,
@@ -115,7 +120,7 @@ app.use(express.static(__dirname + "/public"));
 app.use(express.json());
 // app.use(morgan("dev"));
 // Passport config
-passport.use(strategy);
+if (AUTH_ENABLED) passport.use(strategy);
 app.use(passport.initialize());
 app.use(passport.session());
 
@@ -135,6 +140,7 @@ Set Helper Functions as properties of the locals object --> makes these function
 ****************************************************************/
 app.locals.siteInfo = siteInfo;
 app.locals.dateStandardiser = dateStandardiser;
+app.locals.categories = categories;
 
 
 // Attaches request-level info. such as authenticated user and user settings to the locals property made available to the
@@ -148,6 +154,11 @@ app.use((req, res, next) => {
 Add Routes as Middlware
 ***********************/
 app.use("/", homeRouter);
+if (!AUTH_ENABLED) {
+  app.get(["/login", "/callback"], (req, res) => {
+    res.status(503).send("Login is disabled: Auth0 is not configured.");
+  });
+}
 app.use("/", authRouter);
 app.use("/filter", filterRouter);
 app.use("/search", searchRouter);

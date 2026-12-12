@@ -3,9 +3,9 @@
 <script src="/scripts/account-script.js" defer></script>
 <% include ../partials/header %>
 
-<main id="account-information">
-  <h1>Account Preferences</h1>
-  <form action="/account/preferences" method="POST" id="account-preferences-form" class="account-information-parent">
+<main id="account-information" class="narrow">
+  <h1 class="page-title">Account Preferences</h1>
+  <form action="/account/preferences" method="POST" id="account-preferences-form" class="account-information-parent panel">
     <div id="subscribe-div" class="account-information-child">
       <h2>Subscribe To Email Alerts</h2>
       <p>
@@ -29,13 +29,12 @@
     <input type="submit" name="submit" id="submit" value="Save" />
   </form>
 
-</main>
-
-<div id="logout-button-div">
-  <a href="/logout">
+  <div id="logout-button-div">
+    <a href="/logout">
       <button id="logout-button">Log Out</button>
-  </a>
-</div>
+    </a>
+  </div>
+</main>
 
 
 <% include ../partials/footer %>

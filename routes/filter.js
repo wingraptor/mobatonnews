@@ -4,6 +4,11 @@ const Archive = require("../models/archive");
 const Data = require("../models/dataFeed");
 const moment = require("moment");
 const User = require("../models/user");
+const { categories, inCategory } = require("../helpers/categories");
+const newestFirst = require("../helpers/newestFirst");
+
+// How far back to look for stories in a category
+const CATEGORY_SEARCH_LIMIT = 1000;
 
 router.get("/:filterValue", async (req, res) => {
   // Extract email from Auth0 response
@@ -55,29 +60,27 @@ router.get("/:filterValue", async (req, res) => {
         },
       },
     };
-  } else if (filterValue === "corona") {
-    queryFilter = {
-      $match: {
-        $text: {
-          $search: "corona covid",
-        },
-      },
-    };
+  }
+
+  const category = categories.find(({ slug }) => slug === filterValue);
+  if (!queryFilter && !category) {
+    return res.status(404).render("404");
   }
 
   try {
     // Get data from api for weather, currency, oil prices etc.
     const widgetData = await Data.find({});
-    const articles = await Archive.aggregate([
+    let matches;
+    if (category) {
+      const recent = await Archive.aggregate(
+        newestFirst(CATEGORY_SEARCH_LIMIT)
+      );
+      matches = recent.filter((item) => inCategory(item, category)).slice(0, 50);
+    } else {
       // Filter articles according to page clicked
-      queryFilter,
-      { $sort: { created_at: -1 } },
-      { $limit: 50 },
-      //group articles according to siteIDs
-      { $group: { _id: "$created_at", data: { $push: "$$ROOT" } } },
-      //sort according createdAt
-      { $sort: { _id: -1 } },
-    ]);
+      matches = await Archive.aggregate([queryFilter, ...newestFirst(50)]);
+    }
+    const articles = [{ data: matches }];
     // Render homepage template
     res.status(200).render("home", {
       // Object property shorthand for articles:articles

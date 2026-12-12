@@ -3,6 +3,7 @@
 <% include partials/header %>
 
 <main class="results-content">
+  <h1 class="page-title">Search the archive</h1>
   <!-- Search Form -->
   <form action="/search/results" method="GET" class="search-form">
     <div class="search-fields">
@@ -33,7 +34,7 @@
 
     <div class="search-button-div">
       <button>
-        <i class="fas fa-search"></i>
+        <i class="fas fa-search"></i> Search
       </button>
     </div>
   </form>
@@ -69,11 +70,11 @@
 
   </section>
   <!--Results Lists-->
-  <section class="main-content results-list">
+  <section class="results-list">
     <%# Iterate through each results array element %>
     <% for(var i = 0; i < articles.length; i++){ %>
     <div class="articles-list">
-      <h2 class="links-header results-date" id="<%= articles[i]._id %>%>"><i class="fas fa-calendar-alt"></i>  Date: <%= articles[i]._id%></h2>
+      <h2 class="links-header results-date" id="<%= articles[i]._id %>"><i class="fas fa-calendar-alt"></i> <%= articles[i]._id%></h2>
       <% if(articles[i].data.length === 1){ %>
         <h4 class="article-count"><%= articles[i].data.length%> article found for this date</h4>
       <% } else { %>
@@ -84,14 +85,14 @@
         <%# Iterate through each archive document %>
         <% for(var j = 0; j < articles[i].data.length; j++){ %>
         <% if(j>=10){ %>
-        <li style="display:none" class="list-hidden--<%= siteInfo(siteID).name.toLowerCase().replace(/ /g, "-") %>">
-          <a href="<%= articles[i].data[j].link %>" target="_blank" class="headline hvr-grow">
+        <li class="extra-result hidden">
+          <a href="<%= articles[i].data[j].link %>" target="_blank" rel="noopener" class="headline">
             <%= articles[i].data[j].headline %>
           </a>
         </li>
         <% } else { %>
         <li>
-          <a href="<%= articles[i].data[j].link %>" target="_blank" class="headline hvr-grow">
+          <a href="<%= articles[i].data[j].link %>" target="_blank" rel="noopener" class="headline">
             <%= articles[i].data[j].headline %>
           </a>
         </li>
@@ -102,9 +103,8 @@
       <%# Only display show/hide toggler for lists of > 10 articles %>
       <% if (articles[i].data.length > 10) { %>
       <!-- Show/Hide Toggler -->
-      <p class="articles-toggler" data-website="<%= siteInfo(siteID).name.toLowerCase().replace(/ /g, "-") %>">
-        More
-        <i class="fas fa-arrow-down"></i>
+      <p class="articles-toggler">
+        Show more
       </p>
       <% } %>
     </div>

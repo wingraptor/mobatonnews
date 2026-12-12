@@ -4,146 +4,37 @@
 <% include partials/header %>
 
 <main class="home-page-content">
-  <section class="widgets-section">
-    <!-- Weather Widget
-    <div class="weather-widget element-style-1 info-widget">
-      <h3>⛅ Local Weather</h3>
-      The current weather in Barbados is:
-      <span class="weather-info main-highlight">
-        <%# data.temperature %><span>&#176;C</span> and
-        <%# data.skytext %>
-        <img class="weather-img" src="<%#data.imageUrl%>" alt="">
-      </span>
-    </div> -->
-    <!-- Fuel Price widget
-    <div class="fuel-price-widget element-style-1 info-widget">
-      <h3>⛽ Prices - $/liter </h3>
-      <span class="fuel-price-container">
-        <p>Gasoline ($/liter): <span class="fuel-price main-highlight">$<%# data.gasPrice * 2 %></span></p>
-        <p>Diesel ($/liter): <span class="fuel-price main-highlight">$<%# data.dieselPrice * 2 %></span></p>
-      </span>
-    </div> -->
-    <!-- Fx widget -->
-    <!-- <div class="currency-info-widget element-style-1 info-widget">
-      <h3>💱 FX Rates</h3>
-      <span class="currency-info-container">
-        <p>£1 GBP: <span class="fx-rate main-highlight" id="gbp">$<%# data.gbp.toFixed(2) %> BBD</span></p>
-        <p>$1 CAD: <span class="fx-rate main-highlight" id="cad">$<%# data.cad.toFixed(2) %> BBD</span></p>
-      </span>
-    </div> -->
+  <section class="hero">
+    <p class="hero-kicker">Your Bajan News Aggregator Site</p>
+    <h1>Mobaton-a News</h1>
+    <p>Browse the latest news from several local news sites, updated hourly.</p>
   </section>
 
+  <div id="page-name"></div>
 
-  <!-- Website Description -->
-  <div class="welcome-text element-style-1">
-    <h1 class="page-title">📰 Mobaton-a News</h1>
-    <h3>Your Bajan News Aggregator Site</h3>
-    <p>Browse the latest news from several local news sites updated hourly⏰</p>
-  </div>
+  <nav class="filter-bar" aria-label="Filter articles">
+    <a href="/" class="filter-link" data-title="Most Recent Articles">Most Recent</a>
+    <a href="/filter/daily" class="filter-link" data-title="Today's Articles">Today</a>
+    <a href="/filter/yesterday" class="filter-link" data-title="Yesterday's Articles">Yesterday</a>
+    <span class="filter-divider" aria-hidden="true"></span>
+    <% categories.forEach((category) => { %>
+      <a href="/filter/<%= category.slug %>" class="filter-link" data-title="<%= category.title %>"><%= category.name %></a>
+    <% }) %>
+  </nav>
 
-
-
-  <div style="text-align: center;" id="page-name">
-    
-  </div>
-
-    <!-- Filter Div -->
-  <div class="filter-div-container">
-    <div class="filter-div element-style-1">
-      <h3 class="filter-text" onclick="showFilters(this)">
-        <i class="fas fa-filter"></i>
-        Filters
-      </h3> 
-      <p class="filter hidden">
-        <a href="/" class="filter-link" id="recent">Most Recent⏳</a>
-      </p>
-      <p class="filter hidden">
-        <a href="/filter/corona" class="filter-link" id="corona">COVID-19🦠</a>
-      </p>
-      <p class="filter hidden">
-        <a href="/filter/daily" class="filter-link" id="daily">Today⌚</a>
-      </p>
-      <p class="filter hidden">
-        <a href="/filter/yesterday" class="filter-link" id="yesterday">Yesterday⌛</a>
-      </p>
-      <!-- <p class="filter hidden">
-        <a href="/filter/tomorrow" class="filter-link">Tomorrow🔮</a>
-      </p> -->
-    </div>
-  </div>
-  
-  <div class="main-content">
-    <% for(var i = 0; i < articles.length; i++){ %>
-        <% for(var j = 0; j < articles[i].data.length; j++){ %>
-          <div class="article-card element-style-1" data-articleID="<%=`${articles[i].data[j]._id}`%>">
-            <!-- Article thumbnail -->
-            <div class="article-thumbnail-div">
-              <%# Show image if an image was scrapped  %>
-              <% if (articles[i].data[j].imgURL && siteInfo(articles[i].data[j].siteID).name !== "Barbados Reporter"){ %>
-                <a href="<%= articles[i].data[j].link %>" target="_blank" onclick="submitArticleId(this)">
-                  <img src="<%= articles[i].data[j].imgURL %>" alt="" class="article-thumbnail">
-                </a>       
-              <% } else { %>
-                <a href="<%= articles[i].data[j].link %>" target="_blank" onclick="submitArticleId(this)">
-                  <img src="https://cdn.pixabay.com/photo/2019/04/29/16/11/new-4166472_960_720.png" class="article-thumbnail">
-                </a>
-              <% } %>
-            </div>
-            <div class="article-headline-div">
-              <a href="<%= articles[i].data[j].link %>" target="_blank" onclick="submitArticleId(this)" class="article-headline">
-                <%= articles[i].data[j].headline %>
-              </a>
-            </div>
-            <!-- Article Summary Information -->
-            <div class="article-summary-div">
-              <a href="<%= articles[i].data[j].link %>" target="_blank" onclick="submitArticleId(this)">
-                <p>
-                  <%# LIMIT CHARACTER COUNT TO 285, add line break to add space between elements if article summary not given %>
-                  <%- articles[i].data[j].summary ? articles[i].data[j].summary.substring(0, 100) + "..." : "No summary available for this article. Please click here to read the full article <br>"%>      
-                </p>
-              </a>  
-            </div>
-            <!-- Article Card Footer Div -->
-            <div class="article-card-footer" data-articleID="<%=`${articles[i].data[j]._id}`%>">
-              <!-- Article Info. Div -->
-              <div class="article-card-info-div flex-style-1" data-articleID="<%=`${articles[i].data[j]._id}`%>">
-                <div class="website-name-div">
-                  <span class="website-name">
-                    <a href="<%= siteInfo(articles[i].data[j].siteID).URL %>" target="_blank">
-                      <img class="website-favicon"
-                        src="https://s2.googleusercontent.com/s2/favicons?domain=<%= siteInfo(articles[i].data[j].siteID).URL %>" alt="">
-                      <%= siteInfo(articles[i].data[j].siteID).name %>
-                    </a>
-                  </span>
-                </div>
-                <div class="article-date-div">
-                  <span class="article-date">
-                    <%# dateStandardiser is a helper function attached to app.locals object%>
-                  📅 <%= dateStandardiser.localFormat(articles[i].data[j].date, articles[i].data[j].siteID) %>
-                  </span>
-                </div>
-                  <%# Checks to see whether user has any favorite articles and then gives appropriate icon:- also used in front end js file%>
-                <i class="<%- favoriteArticleIds.includes(articles[i].data[j]._id) ? "fas" : "far"  %> fa-star favorite-button"></i>
-                <i class="fas fa-share-alt share-button share-div-button" data-articleID="<%=`${articles[i].data[j]._id}`%>"></i>
-              </div>        
-                <!-- Share Div -->
-              <div class="article-share-div hidden flex-style-1" data-articleID="<%=`${articles[i].data[j]._id}`%>">
-                <!-- WhatsApp Share Link -->
-                <a href="https://wa.me/?text=<%= articles[i].data[j].link %>" class="whatsApp-icon">
-                  <i class="fab fa-whatsapp" style="color: #4FCE5D"></i>
-                </a>
-                <!--Facebook Share Link  -->
-                <a href="https://www.facebook.com/sharer/sharer.php?u=<%= articles[i].data[j].link %>" class="facebook-icon">
-                  <i class="fab fa-facebook" style="color:#3B5998"></i>
-                </a>
-                <i class="fas fa-times hide-share-button share-div-button" data-articleID="<%=`${articles[i].data[j]._id}`%>"></i>
-              </div>
-            </div>
-          </div>
+  <div class="article-grid lead-grid">
+    <% if (articles.every((group) => group.data.length === 0)) { %>
+      <p class="empty-state">No articles here yet. Check back soon.</p>
+    <% } %>
+    <% for (let i = 0; i < articles.length; i++) { %>
+      <% for (let j = 0; j < articles[i].data.length; j++) { %>
+        <%- include("partials/article-card", {
+          article: articles[i].data[j],
+          isFavorite: favoriteArticleIds.includes(articles[i].data[j]._id)
+        }) %>
       <% } %>
     <% } %>
   </div>
 </main>
-
 
 <% include partials/footer %>
