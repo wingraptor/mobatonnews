@@ -4,7 +4,7 @@ module.exports = function siteInfo(siteID) {
     name: "",
     URL: "",
     icon: "",
-    count: 10, //UPDATE WHENEVER ADDING A NEW SITE
+    count: 12, //UPDATE WHENEVER ADDING A NEW SITE
   };
   switch (siteID) {
     case 0:
@@ -61,6 +61,11 @@ module.exports = function siteInfo(siteID) {
       siteInfo.name = "The Broad Street Journal";
       siteInfo.URL = "https://www.broadstjournal.com/";
       siteInfo.icon = "newspaper";
+      break;
+    case 11:
+      siteInfo.name = "Starcom Network News";
+      siteInfo.URL = "https://starcomnetwork.net/starcom-network-news/";
+      siteInfo.icon = "microphone";
       break;
     case 100:
       siteInfo.name = "Mobaton-a News";

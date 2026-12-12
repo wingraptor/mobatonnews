@@ -44,6 +44,15 @@ module.exports = [
     type: "rss",
     url: "https://www.bajanreporter.com/category/new/feed/",
   },
+  // Only the main feed is open to automated requests on this site, and it
+  // refuses to let other sites display its pictures
+  {
+    siteName: "Starcom Network News",
+    siteID: 11,
+    type: "rss",
+    url: "https://starcomnetwork.net/feed/",
+    hasImages: false,
+  },
   // Sports feeds: the feeds above carry mostly local news
   {
     siteName: "Barbados Today (sports)",
